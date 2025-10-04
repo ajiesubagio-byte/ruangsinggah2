@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Booking Kamar Kos</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+    h2 { background: #0066ff; color: #fff; padding: 10px; border-radius: 5px; }
+    form, table { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, button { width: 100%; padding: 8px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; }
+    button { background: #0066ff; color: #fff; border: none; cursor: pointer; margin-top: 15px; }
+    button:hover { background: #004bb5; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border: 1px solid #ddd; text-align: center; }
+    th { background: #0066ff; color: white; }
+  </style>
+</head>
+<body>
+  <h2>Form Booking Kamar Kos</h2>
+  <form id="bookingForm">
+    <label>Nama Customer:</label>
+    <input type="text" name="customer" required>
+
+    <label>Nama Admin:</label>
+    <input type="text" name="admin" required>
+
+    <label>Nomor Kamar:</label>
+    <input type="text" name="kamar" required>
+
+    <label>Tanggal Masuk:</label>
+    <input type="date" name="tanggal" required>
+
+    <label>Jam Masuk:</label>
+    <input type="time" name="jam_masuk" required>
+
+    <label>Jam Keluar:</label>
+    <input type="time" name="jam_keluar" required>
+
+    <label>Metode Pembayaran:</label>
+    <select name="pembayaran">
+      <option>Cash</option>
+      <option>Transfer</option>
+      <option>QRIS</option>
+    </select>
+
+    <label>Harga (Rp):</label>
+    <input type="number" name="harga" required>
+
+    <button type="submit">Tambah Booking</button>
+  </form>
+
+  <h2>Daftar Booking</h2>
+  <table id="bookingTable">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Admin</th>
+        <th>Kamar</th>
+        <th>Tanggal</th>
+        <th>Jam Masuk</th>
+        <th>Jam Keluar</th>
+        <th>Pembayaran</th>
+        <th>Harga</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>Laporan Keuangan</h2>
+  <table id="financeTable">
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Customer</th>
+        <th>Harga</th>
+        <th>Potongan Admin</th>
+        <th>Total Bersih</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    // GANTI URL INI DENGAN WEB APP KAMU SENDIRI
+    // contoh: https://script.google.com/macros/s/AKfycbxxxxx/exec
+    const scriptURL = "https://script.google.com/macros/s/AKfycbyz0pXJfwZSmDKhJxtCJQYl_eBUfUdxltCnX87DttzQs57D_PJWY4acQzIBq6B1JkiMoA/exec";
+    // <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+    const form = document.getElementById("bookingForm");
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      fetch(scriptURL, { method: "POST", body: formData })
+        .then(res => res.text())
+        .then(txt => {
+          alert("Booking berhasil disimpan!");
+          form.reset();
+          loadData();
+        })
+        .catch(err => alert("Error: " + err));
+    });
+
+    function loadData() {
+      fetch(scriptURL + "?action=getData")
+        .then(r => r.json())
+        .then(data => {
+          // tampilkan booking
+          const tbody = document.querySelector("#bookingTable tbody");
+          tbody.innerHTML = "";
+          data.forEach(row => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${row.customer}</td>
+              <td>${row.admin}</td>
+              <td>${row.kamar}</td>
+              <td>${row.tanggal}</td>
+              <td>${row.jam_masuk}</td>
+              <td>${row.jam_keluar}</td>
+              <td>${row.pembayaran}</td>
+              <td>${row.harga}</td>
+              <td>${row.status}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          // tampilkan laporan keuangan
+          const tbody2 = document.querySelector("#financeTable tbody");
+          tbody2.innerHTML = "";
+          data.forEach(row => {
+            const bersih = parseInt(row.harga) - 25000;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${row.tanggal}</td>
+              <td>${row.customer}</td>
+              <td>${row.harga}</td>
+              <td>25000</td>
+              <td>${bersih}</td>
+            `;
+            tbody2.appendChild(tr);
+          });
+        })
+        .catch(err => console.error(err));
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
